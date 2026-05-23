@@ -1,4 +1,3 @@
-
 #include "analysisFunction.h"
 #include "beagleReader.h"
 #include "aio.h"
@@ -13,10 +12,11 @@ beagle_reader::beagle_reader(gzFile gz_a,const aMap *revMap_a,int intName_a,int 
 	gz=gz_a;
 	revMap=revMap_a;
 	l=128;
+	buf_size=128;  // BUGFIX: Initialize buf_size
 	intName = intName_a;
 
 	original=buffer=(char *) calloc(l,sizeof(char));
-	buf=(char *) calloc(l,sizeof(char));
+	buf=(char *) calloc(buf_size,sizeof(char));  // BUGFIX: Use buf_size
 
 
 	const char *delims = "\t \n";
@@ -31,6 +31,7 @@ beagle_reader::beagle_reader(gzFile gz_a,const aMap *revMap_a,int intName_a,int 
 
 	if(l>presize){
 		buf=(char*)realloc(buf,strlen(buffer)+1);
+		buf_size=strlen(buffer)+1;  // BUGFIX: Track buf size
 		presize=l;
 	}
 
@@ -156,9 +157,11 @@ READAGAIN:
 	while(aio::tgets(gz,&buffer,&l)) {
 
 
-		if(l>presize){
-			buf=(char*)realloc(buf,strlen(buffer)+1);
-			presize=l;
+		// BUGFIX: Always ensure buf is large enough for current buffer
+		size_t needed = strlen(buffer) + 1;
+		if(needed > (size_t)buf_size){
+			buf=(char*)realloc(buf, needed);
+			buf_size = needed;
 		}
 
 		if(buffer!=original)

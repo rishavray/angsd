@@ -1,4 +1,3 @@
-
 #include <zlib.h>
 #include "shared.h"
 class beagle_reader{
@@ -9,6 +8,7 @@ private:
   int l;
   char *buffer;
   char *buf;
+  int buf_size;  // BUGFIX: Track buf size separately!
   char *original;
   gzFile gz;
   int intName;
@@ -19,4 +19,3 @@ public:
 
   funkyPars *fetch(int chunkSize);
 };
-
